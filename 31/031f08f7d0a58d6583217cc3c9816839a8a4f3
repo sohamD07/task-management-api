@@ -1,0 +1,14 @@
+README.md
+  h_08c411ab49d0da 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "31031f08f7d0a58d6583217cc3c9816839a8a4f3",
+  "prompts": {},
+  "humans": {
+    "h_08c411ab49d0da": {
+      "author": "Soham <soham.dhawale@elastic.run>"
+    }
+  }
+}
