@@ -4,8 +4,7 @@ import (
 	"github.com/sohamD07/task-management-api/internal/models"
 )
 
-type TaskService struct {
-}
+type TaskService struct{}
 
 func NewTaskService() *TaskService {
 	return &TaskService{}

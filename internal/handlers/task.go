@@ -18,8 +18,8 @@ func NewTaskHandler(taskService *services.TaskService) *TaskHandler {
 	}
 }
 
-func (s *TaskHandler) GetTasksHandler(w http.ResponseWriter, r *http.Request) {
-	tasks := s.taskService.GetTasks()
+func (h *TaskHandler) GetTasks(w http.ResponseWriter, r *http.Request) {
+	tasks := h.taskService.GetTasks()
 	response := models.TaskListResponse{
 		Status: "success",
 		Data:   tasks,
