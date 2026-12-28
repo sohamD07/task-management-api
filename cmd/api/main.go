@@ -9,6 +9,7 @@ import (
 	"github.com/joho/godotenv"
 	"github.com/sohamD07/task-management-api/internal/database"
 	"github.com/sohamD07/task-management-api/internal/handlers"
+	"github.com/sohamD07/task-management-api/internal/repositories"
 	"github.com/sohamD07/task-management-api/internal/services"
 )
 
@@ -33,7 +34,8 @@ func main() {
 
 	mux := http.NewServeMux()
 
-	taskService := services.NewTaskService()
+	taskRepository := repositories.NewTaskRepository(pool)
+	taskService := services.NewTaskService(taskRepository)
 	taskHandler := handlers.NewTaskHandler(taskService)
 
 	mux.HandleFunc("GET /health", handlers.HealthHandler)

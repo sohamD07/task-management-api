@@ -1,26 +1,27 @@
 package services
 
 import (
+	"context"
+	"fmt"
+
 	"github.com/sohamD07/task-management-api/internal/models"
+	"github.com/sohamD07/task-management-api/internal/repositories"
 )
 
-type TaskService struct{}
-
-func NewTaskService() *TaskService {
-	return &TaskService{}
+type TaskService struct {
+	repo *repositories.TaskRepository
 }
 
-func (s *TaskService) GetTasks() []models.Task {
-	return []models.Task{
-		{
-			ID:        1,
-			Title:     "Learn Go",
-			Completed: false,
-		},
-		{
-			ID:        2,
-			Title:     "Build Task API",
-			Completed: true,
-		},
+func NewTaskService(repo *repositories.TaskRepository) *TaskService {
+	return &TaskService{
+		repo: repo,
 	}
+}
+
+func (s *TaskService) GetTasks(ctx context.Context) ([]models.Task, error) {
+	tasks, err := s.repo.GetAll(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("failed to fetch tasks : %w", err)
+	}
+	return tasks, nil
 }

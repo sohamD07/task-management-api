@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"encoding/json"
+	"log"
 	"net/http"
 
 	"github.com/sohamD07/task-management-api/internal/models"
@@ -19,7 +20,12 @@ func NewTaskHandler(taskService *services.TaskService) *TaskHandler {
 }
 
 func (h *TaskHandler) GetTasks(w http.ResponseWriter, r *http.Request) {
-	tasks := h.taskService.GetTasks()
+	tasks, err := h.taskService.GetTasks(r.Context())
+	if err != nil {
+		log.Printf("Failed to fetch tasks: %v", err)
+		http.Error(w, "Failed to fetch tasks", http.StatusInternalServerError)
+		return
+	}
 	response := models.TaskListResponse{
 		Status: "success",
 		Data:   tasks,
