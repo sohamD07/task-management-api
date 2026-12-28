@@ -1,0 +1,29 @@
+go.mod
+  h_08c411ab49d0da 4-8,11,13-14
+  h_08c411ab49d0da 9-10,12
+.gitignore
+  h_08c411ab49d0da 1
+internal/handlers/task.go
+  h_08c411ab49d0da 21-22
+internal/database/postgres.go
+  h_08c411ab49d0da 1-41
+cmd/api/main.go
+  h_08c411ab49d0da 4,7,9-10,16-33,40,44-46
+docker-compose.yml
+  h_08c411ab49d0da 1-25
+go.sum
+  h_08c411ab49d0da 1-23
+internal/services/task.go
+  h_08c411ab49d0da 7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "acf72ec0c9473123532a2623f5440b86dd28e060",
+  "prompts": {},
+  "humans": {
+    "h_08c411ab49d0da": {
+      "author": "Soham <soham.dhawale@elastic.run>"
+    }
+  }
+}
