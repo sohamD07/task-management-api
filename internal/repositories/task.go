@@ -2,11 +2,14 @@ package repositories
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/sohamD07/task-management-api/internal/models"
 )
+
+var ErrTaskNotFound = errors.New("task not found")
 
 type TaskRepository struct {
 	pool *pgxpool.Pool
@@ -114,4 +117,20 @@ func (r *TaskRepository) Update(ctx context.Context, id int64, request models.Up
 		return models.Task{}, fmt.Errorf("failed to update task: %w", err)
 	}
 	return task, nil
+}
+
+func (r *TaskRepository) Delete(ctx context.Context, id int64) error {
+	query := `
+		DELETE FROM tasks
+		WHERE id = $1;
+	`
+	commandTag, err := r.pool.Exec(ctx, query, id)
+	if err != nil {
+		return fmt.Errorf("failed to delete task: %w", err)
+	}
+	rowsAffected := commandTag.RowsAffected()
+	if rowsAffected == 0 {
+		return ErrTaskNotFound
+	}
+	return nil
 }

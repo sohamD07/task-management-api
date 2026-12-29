@@ -85,3 +85,19 @@ func (s *TaskService) UpdateTask(ctx context.Context, id int64, request models.U
 	}
 	return task, nil
 }
+
+func (s *TaskService) DeleteTask(ctx context.Context, id int64) error {
+	if id <= 0 {
+		return ErrInvalidID
+	}
+
+	err := s.repo.Delete(ctx, id)
+	if err != nil {
+		if errors.Is(err, repositories.ErrTaskNotFound) {
+			return ErrTaskNotFound
+		}
+
+		return err
+	}
+	return nil
+}
