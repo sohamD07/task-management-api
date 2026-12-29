@@ -34,7 +34,6 @@ func (r *TaskRepository) GetAll(ctx context.Context) ([]models.Task, error) {
 
 	for rows.Next() {
 		var task models.Task
-
 		if err := rows.Scan(
 			&task.ID,
 			&task.Title,
@@ -50,7 +49,25 @@ func (r *TaskRepository) GetAll(ctx context.Context) ([]models.Task, error) {
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("failed to iterate task rows: %w", err)
 	}
-
 	return tasks, nil
+}
 
+func (r *TaskRepository) Create(ctx context.Context, request models.CreateTaskRequest) (models.Task, error) {
+	query := `
+		INSERT INTO tasks (title, completed)
+		VALUES ($1, $2)
+		RETURNING id, title, completed, created_at, updated_at;
+	`
+	var task models.Task
+	err := r.pool.QueryRow(ctx, query, request.Title, request.Completed).Scan(
+		&task.ID,
+		&task.Title,
+		&task.Completed,
+		&task.CreatedAt,
+		&task.UpdatedAt,
+	)
+	if err != nil {
+		return models.Task{}, fmt.Errorf("failed to create task: %w", err)
+	}
+	return task, nil
 }

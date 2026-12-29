@@ -14,3 +14,13 @@ type TaskListResponse struct {
 	Status string `json:"status"`
 	Data   []Task `json:"data"`
 }
+
+type CreateTaskRequest struct {
+	Title     string `json:"title"`
+	Completed bool   `json:"completed"`
+}
+type CreateTaskResponse struct {
+	Status  string `json:"status"`
+	Message string `json:"message"`
+	Data    Task   `json:"data"`
+}
