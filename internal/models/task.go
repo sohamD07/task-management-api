@@ -24,3 +24,8 @@ type TaskResponse struct {
 	Message string `json:"message"`
 	Data    Task   `json:"data"`
 }
+
+type UpdateTaskRequest struct {
+	Title     *string `json:"title"`
+	Completed *bool   `json:"completed"`
+}

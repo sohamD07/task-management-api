@@ -42,6 +42,7 @@ func main() {
 	mux.HandleFunc("GET /api/v1/tasks", taskHandler.GetTasks)
 	mux.HandleFunc("POST /api/v1/tasks", taskHandler.CreateTask)
 	mux.HandleFunc("GET /api/v1/tasks/{id}", taskHandler.GetByID)
+	mux.HandleFunc("PATCH /api/v1/tasks/{id}", taskHandler.UpdateTask)
 
 	log.Println("Server starting on :8080")
 

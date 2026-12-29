@@ -91,3 +91,27 @@ func (r *TaskRepository) GetByID(ctx context.Context, id int64) (models.Task, er
 	}
 	return task, nil
 }
+
+func (r *TaskRepository) Update(ctx context.Context, id int64, request models.UpdateTaskRequest) (models.Task, error) {
+	query := `
+		UPDATE tasks
+		SET
+			title = COALESCE($1, title),
+			completed = COALESCE($2, completed),
+			updated_at = NOW()
+		WHERE id = $3
+		RETURNING id, title, completed, created_at, updated_at;
+	`
+	var task models.Task
+	err := r.pool.QueryRow(ctx, query, request.Title, request.Completed, id).Scan(
+		&task.ID,
+		&task.Title,
+		&task.Completed,
+		&task.CreatedAt,
+		&task.UpdatedAt,
+	)
+	if err != nil {
+		return models.Task{}, fmt.Errorf("failed to update task: %w", err)
+	}
+	return task, nil
+}
