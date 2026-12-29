@@ -19,7 +19,7 @@ type CreateTaskRequest struct {
 	Title     string `json:"title"`
 	Completed bool   `json:"completed"`
 }
-type CreateTaskResponse struct {
+type TaskResponse struct {
 	Status  string `json:"status"`
 	Message string `json:"message"`
 	Data    Task   `json:"data"`

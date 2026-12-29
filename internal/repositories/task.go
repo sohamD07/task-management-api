@@ -71,3 +71,23 @@ func (r *TaskRepository) Create(ctx context.Context, request models.CreateTaskRe
 	}
 	return task, nil
 }
+
+func (r *TaskRepository) GetByID(ctx context.Context, id int64) (models.Task, error) {
+	query := `
+		SELECT id, title, completed, created_at, updated_at
+		FROM tasks
+		WHERE id = $1;
+	`
+	var task models.Task
+	err := r.pool.QueryRow(ctx, query, id).Scan(
+		&task.ID,
+		&task.Title,
+		&task.Completed,
+		&task.CreatedAt,
+		&task.UpdatedAt,
+	)
+	if err != nil {
+		return models.Task{}, fmt.Errorf("failed to fetch task: %w", err)
+	}
+	return task, nil
+}

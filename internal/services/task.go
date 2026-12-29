@@ -6,11 +6,14 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/sohamD07/task-management-api/internal/models"
 	"github.com/sohamD07/task-management-api/internal/repositories"
 )
 
 var ErrInvalidTaskTitle = errors.New("title cannot be empty")
+var ErrInvalidID = errors.New("Invalid task id")
+var ErrTaskNotFound = errors.New("task not found")
 
 type TaskService struct {
 	repo *repositories.TaskRepository
@@ -36,4 +39,20 @@ func (s *TaskService) CreateTask(ctx context.Context, request models.CreateTaskR
 		return models.Task{}, ErrInvalidTaskTitle
 	}
 	return s.repo.Create(ctx, request)
+}
+
+func (s *TaskService) GetByID(ctx context.Context, id int64) (models.Task, error) {
+	if id <= 0 {
+		return models.Task{}, ErrInvalidID
+	}
+	task, err := s.repo.GetByID(ctx, id)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return models.Task{}, ErrTaskNotFound
+		}
+
+		return models.Task{}, err
+	}
+
+	return task, nil
 }
