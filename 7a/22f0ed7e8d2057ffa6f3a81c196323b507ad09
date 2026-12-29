@@ -1,0 +1,24 @@
+internal/handlers/task.go
+  h_08c411ab49d0da 9,72,87-96,98,103-108,111,113,123
+  h_08c411ab49d0da 97,99-102,109-110,112,114-122,124-125
+cmd/api/main.go
+  h_08c411ab49d0da 44
+internal/repositories/task.go
+  h_08c411ab49d0da 74-93
+internal/models/task.go
+  h_08c411ab49d0da 22
+internal/services/task.go
+  h_08c411ab49d0da 9,15-16,43-57
+  h_08c411ab49d0da 58
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "7a22f0ed7e8d2057ffa6f3a81c196323b507ad09",
+  "prompts": {},
+  "humans": {
+    "h_08c411ab49d0da": {
+      "author": "Soham <soham.dhawale@elastic.run>"
+    }
+  }
+}
