@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"math"
 	"strings"
 
 	"github.com/jackc/pgx/v5"
@@ -12,9 +13,11 @@ import (
 )
 
 var ErrInvalidTaskTitle = errors.New("title cannot be empty")
-var ErrInvalidID = errors.New("Invalid task id")
+var ErrInvalidID = errors.New("invalid task id")
+var ErrInvalidPage = errors.New("invalid page value")
+var ErrInvalidLimit = errors.New("invalid limit value")
 var ErrTaskNotFound = errors.New("task not found")
-var ErrTaskFieldSupplied = errors.New("At least one field must be supplied")
+var ErrTaskFieldSupplied = errors.New("at least one field must be supplied")
 
 type TaskService struct {
 	repo *repositories.TaskRepository
@@ -26,12 +29,29 @@ func NewTaskService(repo *repositories.TaskRepository) *TaskService {
 	}
 }
 
-func (s *TaskService) GetTasks(ctx context.Context) ([]models.Task, error) {
-	tasks, err := s.repo.GetAll(ctx)
-	if err != nil {
-		return nil, fmt.Errorf("failed to fetch tasks : %w", err)
+func (s *TaskService) GetTasks(ctx context.Context, page int64, limit int64, completed *bool) ([]models.Task, int64, error) {
+	if page <= 0 {
+		return nil, 0, ErrInvalidPage
 	}
-	return tasks, nil
+	if limit <= 0 || limit > 100 {
+		return nil, 0, ErrInvalidLimit
+	}
+	if page-1 > math.MaxInt64/limit {
+		return nil, 0, ErrInvalidPage
+	}
+
+	offset := (page - 1) * limit
+	tasks, err := s.repo.GetAll(ctx, offset, limit, completed)
+	if err != nil {
+		return nil, 0, fmt.Errorf("failed to fetch tasks : %w", err)
+	}
+
+	noOfTasks, err := s.repo.Count(ctx, completed)
+	if err != nil {
+		return nil, 0, fmt.Errorf("failed to count tasks : %w", err)
+	}
+
+	return tasks, noOfTasks, nil
 }
 
 func (s *TaskService) CreateTask(ctx context.Context, request models.CreateTaskRequest) (models.Task, error) {

@@ -23,15 +23,67 @@ func NewTaskHandler(taskService *services.TaskService) *TaskHandler {
 }
 
 func (h *TaskHandler) GetTasks(w http.ResponseWriter, r *http.Request) {
-	tasks, err := h.taskService.GetTasks(r.Context())
+	query := r.URL.Query()
+
+	limitStr := query.Get("limit")
+	if limitStr == "" {
+		limitStr = "100"
+	}
+	limit, err := strconv.ParseInt(limitStr, 10, 64)
 	if err != nil {
+		http.Error(w, "Invalid limit value", http.StatusBadRequest)
+		return
+	}
+
+	pageStr := query.Get("page")
+	if pageStr == "" {
+		pageStr = "1"
+	}
+	page, err := strconv.ParseInt(pageStr, 10, 64)
+	if err != nil {
+		http.Error(w, "Invalid page value", http.StatusBadRequest)
+		return
+	}
+
+	completedStr := query.Get("completed")
+	var completed *bool
+	if completedStr != "" {
+		comp, err := strconv.ParseBool(completedStr)
+		if err != nil {
+			http.Error(w, "Invalid completed value", http.StatusBadRequest)
+			return
+		}
+		completed = &comp
+	}
+	tasks, totalRecords, err := h.taskService.GetTasks(r.Context(), page, limit, completed)
+	if err != nil {
+		if errors.Is(err, services.ErrInvalidLimit) {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		if errors.Is(err, services.ErrInvalidPage) {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
 		log.Printf("Failed to fetch tasks: %v", err)
 		http.Error(w, "Failed to fetch tasks", http.StatusInternalServerError)
 		return
 	}
+	totalPages := totalRecords / limit
+	if totalRecords%limit != 0 {
+		totalPages++
+	}
 	response := models.TaskListResponse{
 		Status: "success",
 		Data:   tasks,
+		Pagination: models.Pagination{
+			CurrentPage:     page,
+			Limit:           limit,
+			TotalRecords:    totalRecords,
+			TotalPages:      totalPages,
+			HasNextPage:     totalPages > page,
+			HasPreviousPage: page > 1,
+		},
 	}
 
 	data, err := json.Marshal(response)
